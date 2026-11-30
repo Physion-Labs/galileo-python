@@ -142,9 +142,10 @@ def test_an_unmeasured_run_reads_as_unmeasured_and_not_as_instant():
 
 
 def test_severity_means_what_the_contract_says():
-    # `6 - score`, so 5 is a requirement the video ignored entirely. The captured
+    # `5 - score`, so 4 is a requirement the video ignored entirely. The captured
     # evaluation was submitted with a prompt that deliberately did not match the
-    # video, and both prompt findings came back at 5.
+    # video, and both prompt findings came back at the worst grade (captured as 5
+    # on the old 2-5 scale, rewritten to 4 when the served scale became 1-4).
     evaluation = Evaluation.model_validate(fixture("evaluation_completed"))
     assert evaluation.result is not None
     # `type` is a plain string here, not the GlitchType enum: pydantic needs a
@@ -154,4 +155,4 @@ def test_severity_means_what_the_contract_says():
     assert pm, "the fixture should contain prompt misalignments"
     for finding in pm:
         assert finding.severity is not None
-        assert 1 <= finding.severity <= 5
+        assert finding.severity == 4

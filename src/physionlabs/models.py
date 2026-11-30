@@ -111,7 +111,7 @@ class VideoCreate(BaseModel):
     codec: str | None = None
     """
     The video sample format from the file's own header -- the four-character tag in the container's sample description, such as `avc1` (H.264), `hvc1` (H.265) or `av01` (AV1). ffprobe's spelling (`h264`, `hevc`, `av1`) is understood too.
-    Optional, and worth sending: only H.264 can be analyzed, and a codec named here that cannot be is refused before a record exists or an upload slot is spent. A codec we do not recognise is never a refusal -- it simply proceeds to the server-side check on `complete`.
+    Optional, and worth sending: only H.264, H.265 and VP9 can be analyzed, and a codec named here that cannot be is refused before a record exists or an upload slot is spent. A codec we do not recognise is never a refusal -- it simply proceeds to the server-side check on `complete`.
     """
     container: Container | None = None
     """
@@ -315,8 +315,17 @@ class PromptSegment(BaseModel):
         extra='ignore',
     )
     text: str
+    """
+    The prompt text this finding is about, copied exactly.
+    """
     char_start: int
+    """
+    Zero-based position in the prompt, as sent, where `text` starts. Counted in UTF-16 code units, the same as JavaScript string indexes.
+    """
     char_end: int
+    """
+    Position just after the last character of `text`, so `prompt.slice(char_start, char_end) === text`.
+    """
 
 
 class GlitchSource(Enum):
@@ -362,8 +371,8 @@ class PromptMisalignment(BaseModel):
     """
     severity: int | None = None
     """
-    How far a prompt requirement was from being realized: `6 - score`, so 1 is a minor mismatch and 5 means the requirement is absent entirely. It reads in the OPPOSITE direction from a score, which is the one thing worth getting right before you threshold on it.
-    This is also the number our own reporting threshold reads, so a finding you receive is by definition one that cleared it.
+    How far a prompt requirement was from being realized, from 1 to 4. Higher is worse: 1 is a minor mismatch (mostly matches), 2 a clear mismatch (partly matches), 3 barely matches, and 4 means missing, contradicted, or not checkable against the video. It reads in the OPPOSITE direction from a score, which is the one thing worth getting right before you threshold on it.
+    A requirement the video fully matches is not reported, so every finding you receive is a mismatch of some degree.
     There is deliberately no `confidence` beside it. That is the model's certainty about its own answer -- a different axis, not stable across releases, and not calibrated for anyone outside to threshold on.
     Optional: a finding from an older pipeline may carry no score.
     """
@@ -428,6 +437,9 @@ class EvaluationUsage(BaseModel):
     )
     video_seconds: float
     billable_units: float
+    """
+    What this evaluation was charged, in credits (one credit is $0.01), after any promotional discount. Can carry up to 4 decimals: an 8-second `galileo-pm` video at list price is `0.5334` ($0.005334).
+    """
 
 
 class DetectorError(BaseModel):
@@ -614,11 +626,15 @@ class PricingRates(BaseModel):
     """
     per_second_per_run: float | None = None
     """
-    What one second of clip costs for the whole analysis, whichever detectors run — 1 credit ($0.01) per second on the current card. The price of a run is this times the clip's duration rounded UP to a whole second, floored at `minimum`. Like `flat_per_run` it is the whole price: the per-detector fields and the cache multiplier stop applying. Check `flat_per_run` first, then this, and only then the per-detector fields.
+    What one second of clip costs for the whole analysis, whichever detectors run — 1 credit ($0.01) per second on the current card. The price of a run is this times the clip's duration rounded to the nearest whole second (at least 1), rounded to a whole credit and floored at `minimum`. Like `flat_per_run` it is the whole price: the per-detector fields and the cache multiplier stop applying. Check `flat_per_run` first, then this, and only then the per-detector fields.
     """
     per_second_per_run_by_model: dict[str, float] | None = None
     """
-    Credits per second of clip for a model with a price of its own, keyed by model. When the run's model is listed here, this is the whole price and is checked before every other field: the clip's duration rounded to the nearest whole second (at least 1), times this rate, rounded up to a whole credit, never below 1 credit. `galileo-pm` is $0.04 per minute of clip (`0.04 * 100 / 60` credits per second), so any clip up to 15 seconds costs 1 credit ($0.01).
+    Credits per second of clip for a model with a price of its own, keyed by model. When the run's model is listed here, this is the whole price and is checked before every other field: the clip's duration rounded to the nearest whole second (at least 1), times this rate, rounded up to a whole credit, never below 1 credit. `galileo-pm` is $0.04 per minute of clip (`0.04 * 100 / 60` credits per second), so on such a card any clip up to 15 seconds costs 1 credit ($0.01). When `exact_per_run_by_model` is `true`, the round-up to a whole credit and the 1-credit floor do not apply; see that field.
+    """
+    exact_per_run_by_model: bool | None = None
+    """
+    When `true`, a run priced by `per_second_per_run_by_model` is billed on its exact length: the clip's duration rounded to the nearest whole second (at least 1), times the model's rate, rounded up to the next $0.000001 (0.0001 credit). There is no round-up to a whole credit and no 1-credit minimum. For `galileo-pm` a 5-second clip is 0.3334 credits ($0.003334) and an 8-second clip 0.5334 credits ($0.005334). Charged amounts and balances can therefore carry up to 4 decimals in credits. Absent means the round-up rule in `per_second_per_run_by_model` applies. These rates are list prices: a promotional discount, when one applies, is taken off when the run is charged and shows in `usage.billable_units`.
     """
 
 
@@ -627,6 +643,9 @@ class Credits(BaseModel):
         extra='ignore',
     )
     credits: float
+    """
+    Balance in credits. One credit is $0.01. Can carry up to 4 decimals. See Account.credits.
+    """
     usd: str = Field(..., examples=['10.00'])
     """
     The same balance as money, e.g. "10.00". See Account.usd.
@@ -824,11 +843,11 @@ class Account(BaseModel):
     tier: str
     credits: float
     """
-    Balance in credits — the stored integer, and the unit that moves. One credit is one cent.
+    Balance in credits. One credit is $0.01. Can carry up to 4 decimals (a ten-thousandth of a credit is $0.000001), because some runs are billed in fractions of a cent.
     """
     usd: str = Field(..., examples=['10.00'])
     """
-    The same balance as money, e.g. "10.00". Credits are what a client should compute with; this is what it should show a person.
+    The same balance as money, e.g. "10.00": always 2 decimals, rounded down to the cent. Credits are what a client should compute with; this is what it should show a person.
     """
     unlimited: bool
     limits: AccountLimits
