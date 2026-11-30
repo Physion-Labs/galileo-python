@@ -901,7 +901,7 @@
       {
         "id": "gl_pm_r2",
         "type": "prompt_misalignment",
-        "severity": 5,
+        "severity": 4,
         "description": "Robot arm picks up a red block \u2014 The object is a white plate, not a red block.",
         "prompt_segment": {
           "text": "picks up a red block",
@@ -912,7 +912,7 @@
       {
         "id": "gl_pm_r3",
         "type": "prompt_misalignment",
-        "severity": 5,
+        "severity": 4,
         "description": "Robot arm places the object in a bin \u2014 The object is washed in a sink, not placed in a bin.",
         "prompt_segment": {
           "text": "and places it in a bin",
