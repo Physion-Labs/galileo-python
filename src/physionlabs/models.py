@@ -11,21 +11,22 @@ from typing import Annotated, Any, Dict, Literal
 
 class ModelId(Enum):
     """
-    The API model. `galileo-pm` checks prompt alignment only. It requires a nonblank prompt, runs only `prompt_misalignment`, and refuses `visual_glitch` in `glitch_types` with `400 unsupported_glitch_type`. It has its own price (`PricingRates.per_second_per_run_by_model`). Omitting `model` means `galileo-pm`.
+    The API model. `galileo2-pm` checks prompt alignment only. `galileo-pm`, its earlier name, is still accepted and runs the same model; responses always name it `galileo2-pm`. It requires a nonblank prompt, runs only `prompt_misalignment`, and refuses `visual_glitch` in `glitch_types` with `400 unsupported_glitch_type`. It has its own price (`PricingRates.per_second_per_run_by_model`). Omitting `model` means `galileo2-pm`.
 
-    `galileo-1.0` (and `galileo`), which adds visual-glitch detection, is available only to accounts with Galileo access, and is deliberately not in this enum: for every other account it is refused with `400 model_not_available` before anything is charged. An account with Galileo access may send it anyway, and `GET /v1/models` lists it for that account. An omitted `model` means `galileo-pm` for every account, with or without Galileo access.
+    `galileo-1.0` (and `galileo`), which adds visual-glitch detection, is available only to accounts with Galileo access, and is deliberately not in this enum: for every other account it is refused with `400 model_not_available` before anything is charged. An account with Galileo access may send it anyway, and `GET /v1/models` lists it for that account. An omitted `model` means `galileo2-pm` for every account, with or without Galileo access.
     """
 
+    galileo2_pm = 'galileo2-pm'
     galileo_pm = 'galileo-pm'
 
 
 class EvaluationModelId(Enum):
     """
-    The model an evaluation ran. `galileo-pm` for every evaluation submitted with an API key since 2026-11-23; `galileo` appears on evaluations created earlier, or in the console.
+    The model an evaluation ran. `galileo2-pm` for every evaluation submitted with an API key since 2026-11-23 (including runs submitted as `galileo-pm`, its earlier name); `galileo` appears on evaluations created earlier, or in the console.
     """
 
     galileo = 'galileo'
-    galileo_pm = 'galileo-pm'
+    galileo2_pm = 'galileo2-pm'
 
 
 class GlitchType(Enum):
@@ -203,7 +204,7 @@ class EvaluationRequestInput(BaseModel):
     """
     prompt: str | None = None
     """
-    What the video was meant to show. Omit it for visual-glitch detection only. A nonblank prompt also enables prompt alignment by default. Required with `galileo-pm`, which checks prompt alignment only: a missing or blank prompt is refused with `400 missing_prompt`. Up to 500 words (whitespace-delimited); no `maxLength` is declared because the limit is counted in words, not characters.
+    What the video was meant to show. Omit it for visual-glitch detection only. A nonblank prompt also enables prompt alignment by default. Required with `galileo2-pm`, which checks prompt alignment only: a missing or blank prompt is refused with `400 missing_prompt`. Up to 500 words (whitespace-delimited); no `maxLength` is declared because the limit is counted in words, not characters.
     """
 
 
@@ -219,7 +220,7 @@ class EvaluationCreate(BaseModel):
     """
     glitch_types: list[GlitchType] | None = None
     """
-    Detectors to run. Defaults to those supported by the supplied prompt and the chosen model. Only detectors the model runs are accepted (its `detectors` in `GET /v1/models`): `visual_glitch` with `galileo-pm`, or from an account without Galileo access, is refused with `400 unsupported_glitch_type`.
+    Detectors to run. Defaults to those supported by the supplied prompt and the chosen model. Only detectors the model runs are accepted (its `detectors` in `GET /v1/models`): `visual_glitch` with `galileo2-pm`, or from an account without Galileo access, is refused with `400 unsupported_glitch_type`.
     """
     metadata: dict[str, Any] | None = None
     """
@@ -438,7 +439,7 @@ class EvaluationUsage(BaseModel):
     video_seconds: float
     billable_units: float
     """
-    What this evaluation was charged, in credits (one credit is $0.01), after any promotional discount. Can carry up to 4 decimals: an 8-second `galileo-pm` video at list price is `0.5334` ($0.005334).
+    What this evaluation was charged, in credits (one credit is $0.01), after any promotional discount. Can carry up to 4 decimals: an 8-second `galileo2-pm` video at list price is `0.5334` ($0.005334).
     """
 
 
@@ -575,7 +576,7 @@ class Model(BaseModel):
     )
     id: EvaluationModelId
     """
-    An account without Galileo access sees `galileo-pm` only. Accounts with Galileo access also see `galileo`, so a client must not reject it.
+    An account without Galileo access sees `galileo2-pm` only. Accounts with Galileo access also see `galileo`, so a client must not reject it.
     """
     object: Literal['model']
     version: str | None
@@ -585,7 +586,7 @@ class Model(BaseModel):
     """
     detectors: list[GlitchType]
     """
-    The detectors this model runs, and so the values its `glitch_types` may take. `["prompt_misalignment"]` for `galileo-pm`.
+    The detectors this model runs, and so the values its `glitch_types` may take. `["prompt_misalignment"]` for `galileo2-pm`.
     """
     input: Input1
 
@@ -630,11 +631,11 @@ class PricingRates(BaseModel):
     """
     per_second_per_run_by_model: dict[str, float] | None = None
     """
-    Credits per second of clip for a model with a price of its own, keyed by model. When the run's model is listed here, this is the whole price and is checked before every other field: the clip's duration rounded to the nearest whole second (at least 1), times this rate, rounded up to a whole credit, never below 1 credit. `galileo-pm` is $0.04 per minute of clip (`0.04 * 100 / 60` credits per second), so on such a card any clip up to 15 seconds costs 1 credit ($0.01). When `exact_per_run_by_model` is `true`, the round-up to a whole credit and the 1-credit floor do not apply; see that field.
+    Credits per second of clip for a model with a price of its own, keyed by model. When the run's model is listed here, this is the whole price and is checked before every other field: the clip's duration rounded to the nearest whole second (at least 1), times this rate, rounded up to a whole credit, never below 1 credit. `galileo2-pm` is $0.04 per minute of clip (`0.04 * 100 / 60` credits per second), so on such a card any clip up to 15 seconds costs 1 credit ($0.01). When `exact_per_run_by_model` is `true`, the round-up to a whole credit and the 1-credit floor do not apply; see that field.
     """
     exact_per_run_by_model: bool | None = None
     """
-    When `true`, a run priced by `per_second_per_run_by_model` is billed on its exact length: the clip's duration rounded to the nearest whole second (at least 1), times the model's rate, rounded up to the next $0.000001 (0.0001 credit). There is no round-up to a whole credit and no 1-credit minimum. For `galileo-pm` a 5-second clip is 0.3334 credits ($0.003334) and an 8-second clip 0.5334 credits ($0.005334). Charged amounts and balances can therefore carry up to 4 decimals in credits. Absent means the round-up rule in `per_second_per_run_by_model` applies. These rates are list prices: a promotional discount, when one applies, is taken off when the run is charged and shows in `usage.billable_units`.
+    When `true`, a run priced by `per_second_per_run_by_model` is billed on its exact length: the clip's duration rounded to the nearest whole second (at least 1), times the model's rate, rounded up to the next $0.000001 (0.0001 credit). There is no round-up to a whole credit and no 1-credit minimum. For `galileo2-pm` a 5-second clip is 0.3334 credits ($0.003334) and an 8-second clip 0.5334 credits ($0.005334). Charged amounts and balances can therefore carry up to 4 decimals in credits. Absent means the round-up rule in `per_second_per_run_by_model` applies. These rates are list prices: a promotional discount, when one applies, is taken off when the run is charged and shows in `usage.billable_units`.
     """
 
 
@@ -827,7 +828,7 @@ class AccountLimits(BaseModel):
     max_concurrent_jobs: int
     max_concurrent_jobs_by_model: dict[str, int] | None = None
     """
-    Not returned to API keys, whose `max_concurrent_jobs` is already the `galileo-pm` allowance. Present for console sessions when the deployment offers more than one model with its own allowance.
+    Not returned to API keys, whose `max_concurrent_jobs` is already the `galileo2-pm` allowance. Present for console sessions when the deployment offers more than one model with its own allowance.
     """
     rate_limits: RateLimits
 

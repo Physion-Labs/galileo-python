@@ -232,7 +232,7 @@ def _count_for(counts: EvaluationCounts, status: Sequence[str] | None) -> int:
 
 
 # The API requires `model` on a submission, and API keys can use only this one.
-DEFAULT_MODEL = "galileo-pm"
+DEFAULT_MODEL = "galileo2-pm"
 
 
 class LocalVideo(TypedDict):
@@ -279,7 +279,8 @@ class Evaluations(EvaluationResource):
     ) -> Evaluation:
         """Upload a local video if needed, then submit without waiting for evaluation.
 
-        ``model`` defaults to ``galileo-pm``, the model the API offers to API keys.
+        ``model`` defaults to ``galileo2-pm``, the model the API offers to API keys.
+        ``galileo-pm``, its earlier name, is still accepted.
 
         Local uploads must finish validation before submission. ``upload_timeout``
         bounds the validation wait; HTTP requests use the client's own timeout.
@@ -332,7 +333,8 @@ class Evaluations(EvaluationResource):
     ) -> Evaluation:
         """Upload, submit and wait for completed, partial or failed.
 
-        ``model`` defaults to ``galileo-pm``, the model the API offers to API keys.
+        ``model`` defaults to ``galileo2-pm``, the model the API offers to API keys.
+        ``galileo-pm``, its earlier name, is still accepted.
 
         ``timeout`` bounds evaluation polling after submission. It does not
         include upload/validation time. A failed evaluation is returned for

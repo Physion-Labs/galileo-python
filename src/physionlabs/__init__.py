@@ -4,7 +4,7 @@
 
     client = Client()
     evaluation = client.evaluations.create(
-        model="galileo-pm",
+        model="galileo2-pm",
         input={
             "video": {"url": "https://cdn.example.com/red-ball.mp4"},
             "prompt": "A red ball rolls off a table and bounces twice.",

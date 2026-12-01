@@ -19,7 +19,7 @@ below with what your video was meant to show.
 ## What Galileo does
 
 Submit a generated video and a prompt; get back the places where the video does
-not do what the prompt asked. The API model is `galileo-pm` (prompt alignment),
+not do what the prompt asked. The API model is `galileo2-pm` (prompt alignment),
 and it is what `create` and `submit` use when you do not pass `model`. A prompt
 is required.
 
@@ -29,7 +29,7 @@ from physionlabs import Client
 client = Client()  # reads GALILEO_API_KEY
 
 evaluation = client.evaluations.create(
-    model="galileo-pm",
+    model="galileo2-pm",
     input={
         "video": {"path": "./video.mp4"},
         "prompt": "A red ball rolls off a table and bounces twice.",
@@ -56,7 +56,7 @@ video = client.videos.upload("./clip.mp4")
 if video.status.value != "ready":
     raise ValueError("Video failed validation.")
 evaluation = client.evaluations.create(
-    model="galileo-pm",
+    model="galileo2-pm",
     input={
         "video": {"upload_id": video.id},
         "prompt": "A red ball rolls off a table and bounces twice.",
@@ -118,8 +118,22 @@ For a hosted video, use `input.video.url` instead of `input.video.path`.
 ## Migrating from rc.5
 
 Import `Client`, move `video` and `prompt` into `input`, and select
-`galileo-pm` (or omit `model`). Replace create-and-wait with `create`, and submit-only `create`
+`galileo2-pm` (or omit `model`). Replace create-and-wait with `create`, and submit-only `create`
 with `submit`. The original `Galileo` entry point retains its old behavior.
+
+## Migrating to rc12
+
+The API model is now named `galileo2-pm`, and it is the default when you omit
+`model`. `galileo-pm`, its earlier name, is still accepted and runs the same
+model, so existing code keeps working. Responses always name it `galileo2-pm`:
+`Evaluation.model`, `GET /v1/models` ids and per-model pricing keys.
+
+Upgrade now: rc11 and earlier raise a pydantic `ValidationError` on every
+evaluation and `/v1/models` response from the live API, because their
+`EvaluationModelId` has no member for `galileo2-pm`. In rc12 it is
+`EvaluationModelId.galileo2_pm`, and `ModelId` has both `galileo2_pm` and
+`galileo_pm`. Code that compares `evaluation.model.value` to `"galileo-pm"`
+should compare to `"galileo2-pm"`.
 
 ## Migrating to rc.10
 
