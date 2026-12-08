@@ -165,7 +165,10 @@ class Transport:
             if response.is_success:
                 return response
 
-            if response.status_code == 429:
+            # 529 takes the same path as 429, not RETRYABLE_STATUS: the server
+            # said when to come back, and it said so to every client at once.
+            # Backing off on our own curve instead is how they arrive together.
+            if response.status_code in (429, 529):
                 wait = retry_after_seconds(response.headers)
                 if wait is None:
                     wait = _backoff(attempt + 1)

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from physionlabs import InsufficientCreditsError, RateLimitError, ServerError
+from physionlabs import InsufficientCreditsError, OverloadedError, RateLimitError, ServerError
 
 from .conftest import Recorder, err, fixture, ok
 
@@ -68,6 +68,37 @@ def test_a_429_past_the_budget_raises_and_says_how_long_the_server_asked_for(cli
     with pytest.raises(RateLimitError) as caught:
         client_factory(rec, rate_limit_budget=1.0).account.credits()
     assert caught.value.retry_after == 30.0
+
+
+@pytest.fixture
+def sleeps(monkeypatch):
+    """Record transport sleeps instead of taking them."""
+    taken: list[float] = []
+    monkeypatch.setattr("physionlabs._transport.time.sleep", taken.append)
+    return taken
+
+
+def test_a_529_waits_for_retry_after_then_succeeds(client_factory, sleeps):
+    rec = Recorder(
+        err(529, "service_overloaded", **{"retry-after": "7"}),
+        ok({**fixture("evaluation_completed"), "id": "eval_1", "status": "queued"}, 201),
+    )
+    # max_retries=0: a 529 is not charged to the retry count, like a 429.
+    ev = client_factory(rec, max_retries=0).evaluations.create(video={"b64_json": "dmlkZW8="})
+    assert ev.id == "eval_1"
+    assert len(rec.calls) == 2
+    assert sleeps == [7.0], "waits exactly what the server asked, not our own backoff"
+
+
+def test_a_529_is_bounded_by_the_rate_limit_budget(client_factory, sleeps):
+    rec = Recorder(*[err(529, "service_overloaded", **{"retry-after": "0.6"}) for _ in range(2)])
+    with pytest.raises(OverloadedError) as caught:
+        client_factory(rec, rate_limit_budget=1.0).account.credits()
+    # 0.6 fits the 1.0 budget; a second 0.6 would not.
+    assert len(rec.calls) == 2
+    assert sleeps == [0.6]
+    assert caught.value.retry_after == 0.6
+    assert isinstance(caught.value, RateLimitError)
 
 
 def test_a_non_json_error_body_still_produces_a_typed_error(client_factory):
