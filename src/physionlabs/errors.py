@@ -20,6 +20,7 @@ __all__ = [
     "NotFoundError",
     "InsufficientCreditsError",
     "RateLimitError",
+    "OverloadedError",
     "ServerError",
     "ConnectionError",
     "PollTimeoutError",
@@ -83,6 +84,15 @@ class RateLimitError(APIError):
     def __init__(self, *, retry_after: float | None = None, **kw: Any) -> None:
         super().__init__(**kw)
         self.retry_after = retry_after
+
+
+class OverloadedError(RateLimitError):
+    """529: the service is at capacity, not your quota.
+
+    A subclass of ``RateLimitError`` because it wants the same handling: nothing
+    was started or charged, ``Retry-After`` says when, and the client waits
+    inside the same rate-limit budget. Seeing this means that budget ran out.
+    """
 
 
 class ServerError(APIError):
@@ -168,4 +178,6 @@ def error_from_response(response: httpx.Response) -> APIError:
     }
     if status == 429:
         return RateLimitError(retry_after=retry_after_seconds(response.headers), **kw)
+    if status == 529:
+        return OverloadedError(retry_after=retry_after_seconds(response.headers), **kw)
     return _BY_STATUS.get(status, ServerError)(**kw)
