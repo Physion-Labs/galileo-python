@@ -197,7 +197,7 @@ class EvaluationRequestInput(BaseModel):
     video: VideoUrlRef | VideoUploadRef | VideoBase64Ref
     """
     How to give us the video. Exactly one of the three, and the choice is mostly about size.
-    `upload_id` is the general answer: upload the file first (three calls, one of them straight to storage -- see `POST /v1/videos`) and reference it here. It is the only option that both reaches the 50 MB file limit and keeps the video private to your account.
+    `upload_id` is the general answer: upload the file first (three calls, one of them straight to storage -- see `POST /v1/videos`) and reference it here. Nothing is sent twice when a request is retried, and a large file costs a third less on the wire than as base64.
     `url` is the shortcut when the video is already hosted somewhere we can GET. Note that it has to be publicly reachable; we send no credentials.
     `b64_json` sends the bytes inline in one call, up to the same 50 MiB limit. For many large files at once, `upload_id` uses less bandwidth (no base64 overhead) and can be retried without re-sending the clip.
     """
@@ -251,7 +251,7 @@ class LegacyEvaluationCreate(BaseModel):
     video: VideoUrlRef | VideoUploadRef | VideoBase64Ref
     """
     How to give us the video. Exactly one of the three, and the choice is mostly about size.
-    `upload_id` is the general answer: upload the file first (three calls, one of them straight to storage -- see `POST /v1/videos`) and reference it here. It is the only option that both reaches the 50 MB file limit and keeps the video private to your account.
+    `upload_id` is the general answer: upload the file first (three calls, one of them straight to storage -- see `POST /v1/videos`) and reference it here. Nothing is sent twice when a request is retried, and a large file costs a third less on the wire than as base64.
     `url` is the shortcut when the video is already hosted somewhere we can GET. Note that it has to be publicly reachable; we send no credentials.
     `b64_json` sends the bytes inline in one call, up to the same 50 MiB limit. For many large files at once, `upload_id` uses less bandwidth (no base64 overhead) and can be retried without re-sending the clip.
     """
@@ -712,6 +712,7 @@ class ErrorCode(Enum):
     rate_limited = 'rate_limited'
     concurrency_limit = 'concurrency_limit'
     internal_error = 'internal_error'
+    service_overloaded = 'service_overloaded'
     model_unavailable = 'model_unavailable'
     video_unfetchable = 'video_unfetchable'
     model_output_invalid = 'model_output_invalid'
