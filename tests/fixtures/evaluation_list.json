@@ -961,12 +961,12 @@
         "text": "unregistered",
         "shots": "unregistered",
         "track": "unregistered",
-        "detect": "1.0.0",
-        "verify": "1.3.0",
-        "misalign": "0.1.1"
+        "detect": "0.0.0",
+        "verify": "0.0.0",
+        "misalign": "0.0.0"
       },
       "output_schema_version": "evaluation-schema-2026-06-01",
-      "owner_id": "user_3GImZYYwPTjdKYbSiOJOCjosK4s"
+      "owner_id": "user_EXAMPLE"
     }
   ]
 }

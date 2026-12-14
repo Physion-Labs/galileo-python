@@ -961,15 +961,15 @@
     "text": "unregistered",
     "shots": "unregistered",
     "track": "unregistered",
-    "detect": "1.0.0",
-    "verify": "1.3.0",
-    "misalign": "0.1.1"
+    "detect": "0.0.0",
+    "verify": "0.0.0",
+    "misalign": "0.0.0"
   },
   "output_schema_version": "evaluation-schema-2026-06-01",
-  "owner_id": "user_3GImZYYwPTjdKYbSiOJOCjosK4s",
+  "owner_id": "user_EXAMPLE",
   "future_internal_field": "secret",
   "internal_versions": {
-    "orchestrator": "3.2.1"
+    "orchestrator": "0.0.0"
   },
   "timings": {
     "queued_at_ms": 1787866882000,
@@ -979,10 +979,10 @@
       "took_s": 30.2,
       "spans": [
         {
-          "host": "10.77.4.19:9000"
+          "host": "replica.example:9000"
         }
       ],
-      "replica": "10.77.4.19"
+      "replica": "replica.example"
     }
   }
 }
