@@ -5,8 +5,9 @@ the same mistake as a hand-written type: the first draft of this repo's tests
 invented response bodies and three of them were missing required fields the real
 API always sends. Captured fixtures cannot make that mistake.
 
-What is redacted is only what identifies a person or an account -- names, email
-addresses, user ids, the key's own prefix. Shape, nulls and field order are left
+What is redacted is what identifies a person or an account -- names, email
+addresses, user ids, the key's own prefix -- and the names of our internal
+pipeline modules. Shape, nulls and field order are left
 exactly as they arrived, because those are the parts being tested.
 
     GALILEO_API_KEY=gk_... uv run python scripts/capture_fixtures.py
@@ -46,6 +47,20 @@ def redact_account(account: dict) -> dict:
             "last4": REDACT["last4"],
         }
     return out
+
+
+def redact_evaluation(ev: dict) -> dict:
+    """Hide who owns an evaluation and which internal modules produced it.
+
+    `owner_id` is a real user id, and `module_versions` names the stages of our
+    private pipeline. The tests need only that the fields exist.
+    """
+    out = dict(ev)
+    if "owner_id" in out:
+        out["owner_id"] = "user_EXAMPLE"
+    if isinstance(out.get("module_versions"), dict):
+        out["module_versions"] = {f"module_{chr(97 + i)}": "0.0.0" for i in range(len(out["module_versions"]))}
+    return redact_urls(out)
 
 
 def redact_urls(node: object) -> object:
@@ -108,11 +123,11 @@ def main() -> None:
             if ev is None:
                 print(f"  ! no candidate for {name}")
                 continue
-            (OUT / name).write_text(json.dumps(redact_urls(ev), indent=2) + "\n")
+            (OUT / name).write_text(json.dumps(redact_evaluation(ev), indent=2) + "\n")
             print(f"  {name}  ({ev['id']})")
 
         (OUT / "evaluation_list.json").write_text(
-            json.dumps(redact_urls({"object": "list", "data": [clean] if clean else []}), indent=2) + "\n"
+            json.dumps({"object": "list", "data": [redact_evaluation(clean)] if clean else []}, indent=2) + "\n"
         )
         print("  evaluation_list.json")
 
