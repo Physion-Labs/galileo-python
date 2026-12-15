@@ -83,7 +83,7 @@ is a copy of the API's OpenAPI description, and the models in
 `physionlabs/models.py` are generated from it — so a field cannot be wrong here
 without being wrong in the contract.
 
-`openapi/SOURCE` records which upstream revision the copy is.
+`openapi/SOURCE` records the SHA-256 checksum of the contract copy.
 `python scripts/check_contract.py` fails if the copy has been edited locally, or
 if the generated models are not what the contract produces.
 

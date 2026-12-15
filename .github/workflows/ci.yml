@@ -14,11 +14,6 @@ on:
         description: Run two real evaluations to verify the release workflows
         type: boolean
         default: false
-      base_url:
-        description: Deployment to verify
-        type: choice
-        options: [https://api-dev.physionlabs.ai, https://api.physionlabs.ai]
-        default: https://api-dev.physionlabs.ai
 
 jobs:
   test:
@@ -100,7 +95,7 @@ jobs:
       - name: Contract against the live service
         env:
           GALILEO_API_KEY: ${{ secrets.GALILEO_CI_API_KEY }}
-          GALILEO_BASE_URL: ${{ inputs.base_url || 'https://api-dev.physionlabs.ai' }}
+          GALILEO_BASE_URL: https://api-dev.physionlabs.ai
         run: |
           set +e
           uv run python scripts/verify_live.py
@@ -117,6 +112,6 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_client }}
         env:
           GALILEO_API_KEY: ${{ secrets.GALILEO_CI_API_KEY }}
-          GALILEO_BASE_URL: ${{ inputs.base_url }}
+          GALILEO_BASE_URL: https://api-dev.physionlabs.ai
           GALILEO_TEST_VIDEO_URL: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}/tests/fixtures/release.mp4
         run: uv run python scripts/verify_client.py
