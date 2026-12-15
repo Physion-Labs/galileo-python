@@ -957,13 +957,13 @@
   ],
   "model_version": "0.1",
   "module_versions": {
-    "dino": "unregistered",
-    "text": "unregistered",
-    "shots": "unregistered",
-    "track": "unregistered",
-    "detect": "0.0.0",
-    "verify": "0.0.0",
-    "misalign": "0.0.0"
+    "module_a": "unregistered",
+    "module_b": "unregistered",
+    "module_c": "unregistered",
+    "module_d": "unregistered",
+    "module_e": "0.0.0",
+    "module_f": "0.0.0",
+    "module_g": "0.0.0"
   },
   "output_schema_version": "evaluation-schema-2026-06-01",
   "owner_id": "user_EXAMPLE",
