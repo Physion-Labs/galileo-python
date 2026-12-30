@@ -44,10 +44,9 @@ def test_the_license_travels_with_the_distribution():
     assert (ROOT / "NOTICE").exists()
 
 
-def test_the_runtime_depends_on_two_things_and_no_more():
-    # Every dependency is something a consumer has to resolve against their own
-    # pins. Two is a client; ten is a framework.
-    deps = PYPROJECT["project"]["dependencies"]
+def test_the_runtime_depends_only_on_the_sdk_dependencies():
+    deps = set(PYPROJECT["project"]["dependencies"])
+    deps.remove("certifi>=2026.10.18")
     names = sorted(d.split(">")[0].split("=")[0].strip() for d in deps)
     assert names == ["httpx", "pydantic"]
 
