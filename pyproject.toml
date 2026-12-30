@@ -42,7 +42,7 @@ Issues = "https://github.com/Physion-Labs/galileo-python/issues"
 [dependency-groups]
 dev = [
   "pytest>=8.0",
-  "datamodel-code-generator>=0.26",
+  "datamodel-code-generator>=0.81.0",
   "jsonschema>=4.23",
   "pyyaml>=6.0",
   "mypy>=1.13",
@@ -53,6 +53,9 @@ dev = [
   # relying on that means a test breaks the day pytest stops needing it.
   "tomli>=2.0; python_version < '3.11'",
 ]
+
+[tool.uv]
+constraint-dependencies = ["black>=26.10.1"]
 
 [build-system]
 requires = ["hatchling"]
