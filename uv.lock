@@ -669,7 +669,6 @@ name = "physionlabs"
 version = "0.1.0rc13"
 source = { editable = "." }
 dependencies = [
-    { name = "certifi" },
     { name = "httpx" },
     { name = "pydantic" },
 ]
@@ -687,7 +686,6 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "certifi", specifier = ">=2026.10.18" },
     { name = "httpx", specifier = ">=0.27,<1" },
     { name = "pydantic", specifier = ">=2.9,<3" },
 ]

@@ -31,8 +31,6 @@ classifiers = [
 # a test run behind it, which is the point — an unbounded dependency makes that
 # decision on its own, on the day upstream releases, for every installed copy.
 dependencies = [
-  # HTTPX uses certifi for TLS. Keep the patched minimum in wheel metadata.
-  "certifi>=2026.10.18",
   "httpx>=0.27,<1",
   "pydantic>=2.9,<3",
 ]
